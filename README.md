@@ -1,59 +1,71 @@
 # Check Dashboard
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.1.4.
+An Arabic-first admin dashboard for managing the Check e-commerce store: products, orders, customers, content, and analytics.
 
-## Development server
+**Live Demo:** [check-dashboard-kappa.vercel.app](https://check-dashboard-kappa.vercel.app)
 
-To start a local development server, run:
+![Angular](https://img.shields.io/badge/Angular-21.1-DD0031?style=flat-square&logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=flat-square&logo=bootstrap&logoColor=white)
+![RxJS](https://img.shields.io/badge/RxJS-7.8-B7178C?style=flat-square&logo=reactivex&logoColor=white)
+![SweetAlert2](https://img.shields.io/badge/SweetAlert2-11-F27474?style=flat-square)
+![jQuery](https://img.shields.io/badge/jQuery-3.7-0769AD?style=flat-square&logo=jquery&logoColor=white)
+
+## Features
+
+- Login with auth and admin route guards, plus an admin API key interceptor
+- Product management: add, edit, list, rich text editor, image uploader with compression and paste support, price calculator, FAQ and offers editors
+- Categories, brands, banners, and wholesale offers management
+- Orders and invoices (list and detail views)
+- Customers, customer activity, funnel, and site visits analytics
+- Customer notifications and discount code sending, with a sent-notifications log
+- Product reviews moderation
+- Expenses, merchants, and profits tracking
+- Price comparison against external websites
+- Shipping and governorate pricing, storage space usage, backup service
+- Site settings (logo, theme colors, social links, best sellers) consumed by the storefront
+- Light/dark theme and collapsible sidebar with pinned shortcuts
+- Lazy-loaded standalone routes
+
+## Tech Stack
+
+- Angular 21 (standalone components, lazy-loaded routes)
+- TypeScript 5.9, RxJS 7.8
+- Bootstrap 5.3, jQuery 3.7, SweetAlert2
+- Cloudinary for image uploads
+- Deployed on Vercel
+
+## Getting Started
 
 ```bash
+npm install
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open `http://localhost:4200`. The dashboard expects the store backend API to be running.
 
-## Code scaffolding
+## Configuration
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Edit the environment file in `src/environments/`:
 
-```bash
-ng generate component component-name
+- `baseUrl`: URL of the backend API (default `http://localhost:3000`)
+- `storefrontUrl`: URL of the storefront
+- `cloudinaryCloudName` and `cloudinaryUploadPreset`: your Cloudinary details for image uploads
+- `adminApiKey`: shared secret sent as the `x-admin-key` header; use your own value and do not commit it
+
+## Project Structure
+
+```text
+src/app/
+  core/       config, guards, interceptors, models, services
+  features/
+    auth/       login
+    dashboard/  pages (products, orders, customers, settings, ...) and components
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Author
 
-```bash
-ng generate --help
-```
+**Kyrillos Ibrahim** - Front-End Developer (Angular)
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- GitHub: [@kyrillosibrahim](https://github.com/kyrillosibrahim)
+- LinkedIn: [Kyrillos Ibrahim](https://www.linkedin.com/in/kyrillos-ibrahim-259217255/)
