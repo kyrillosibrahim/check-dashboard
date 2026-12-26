@@ -233,154 +233,176 @@
       <!-- Modal Body (Printable Invoice) -->
       <div class="invoice-modal-body" id="invoice-print-area">
         <div class="invoice-paper">
-
-          <!-- Invoice Top: Title + Logo -->
-          <div class="invoice-paper-header">
-            <div class="invoice-paper-title">
-              <div class="invoice-shield">
-                <i class="bi bi-shield-check"></i>
+          <div class="invoice-accent-bar"></div>
+          <div class="invoice-paper-inner">
+            <!-- Invoice Top: Logo + Title -->
+            <div class="invoice-paper-header">
+              <div class="invoice-logo">
+                @if (siteLogo) {
+                  <img [src]="siteLogo" alt="Logo" class="logo-img">
+                } @else {
+                  <span class="logo-text">كاف</span>
+                }
               </div>
-              <h2>فاتورة بيع</h2>
+              <div class="invoice-paper-title">
+                <h2>فاتورة بيع</h2>
+                <div class="invoice-meta">
+                  <div>
+                    <span>رقم الفاتورة:</span>
+                    <span class="invoice-meta-value" dir="ltr">{{ order.id }}</span>
+                  </div>
+                  <div>
+                    <span>التاريخ:</span>
+                    <span class="invoice-meta-value">{{ order.date | dateTime }}</span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="invoice-logo">
-              @if (siteLogo) {
-                <img [src]="siteLogo" alt="Logo" class="logo-img">
-              } @else {
-                <span class="logo-text">Check</span>
-              }
-            </div>
-          </div>
 
-          <!-- Invoice Info Grid -->
-          <div class="invoice-info-grid">
-            <div class="info-item">
-              <span class="info-label">رقم الفاتورة</span>
-              <span class="info-value">{{ order.id }}</span>
+            <!-- Customer + Address Cards -->
+            <div class="invoice-cards">
+              <div class="invoice-card">
+                <div class="invoice-card-title">
+                  <i class="bi bi-person"></i>
+                  بيانات العميل
+                </div>
+                <div class="invoice-card-row">
+                  <span class="lbl">العميل</span>
+                  <span class="val">{{ order.customer.name || '---' }}</span>
+                </div>
+                <div class="invoice-card-row">
+                  <span class="lbl">الموبايل</span>
+                  <span class="val" dir="ltr">{{ order.shippingAddress.phone || order.customer.phone || '---' }}</span>
+                </div>
+              </div>
+              <div class="invoice-card">
+                <div class="invoice-card-title">
+                  <i class="bi bi-geo-alt"></i>
+                  عنوان التوصيل
+                </div>
+                <div class="invoice-card-row">
+                  <span class="lbl">المحافظة</span>
+                  <span class="val">{{ governorateAr || '---' }}</span>
+                </div>
+                <div class="invoice-card-row">
+                  <span class="lbl">المدينة</span>
+                  <span class="val">{{ cityAr || '---' }}</span>
+                </div>
+                @if (order.shippingAddress.district) {
+                  <div class="invoice-card-row">
+                    <span class="lbl">الحي</span>
+                    <span class="val">{{ districtAr }}</span>
+                  </div>
+                }
+                <div class="invoice-card-row">
+                  <span class="lbl">العنوان</span>
+                  <span class="val">{{ order.shippingAddress.address || '---' }}</span>
+                </div>
+              </div>
             </div>
-            <div class="info-item">
-              <span class="info-label">التاريخ</span>
-              <span class="info-value">{{ order.date | dateTime }} <small class="text-muted">({{ order.date | timeAgo }})</small></span>
+
+            <!-- Invoice Products Table -->
+            <table class="invoice-products-table">
+              <thead>
+                <tr>
+                  <th>صورة المنتج</th>
+                  <th>إسم المنتج</th>
+                  <th class="col-merchant">التاجر</th>
+                  <th>الكمية</th>
+                  <th>السعر</th>
+                  <th>السعر الإجمالي</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of order.items; track item.productId) {
+                  <tr>
+                    <td>
+                      @if (item.image) {
+                        <img [src]="item.image" [alt]="item.title" class="invoice-item-img" loading="lazy">
+                      } @else {
+                        <div class="invoice-no-img"><i class="bi bi-image"></i></div>
+                      }
+                    </td>
+                    <td class="product-name-cell">{{ item.titleAr || item.title }}</td>
+                    <td class="col-merchant">{{ item.merchant || '---' }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.price | egpCurrency }}</td>
+                    <td>{{ item.total | egpCurrency }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+
+            <!-- Order Details + Summary -->
+            <div class="invoice-bottom-row">
+              <div class="invoice-shipping-info">
+                <div class="invoice-card-title">
+                  <i class="bi bi-truck"></i>
+                  تفاصيل الطلب
+                </div>
+                <div class="invoice-shipping-row">
+                  <span>شركة الشحن</span>
+                  <span>{{ order.shippingCompany || 'J&T Express' }}</span>
+                </div>
+                <div class="invoice-shipping-row">
+                  <span>طريقة الدفع</span>
+                  <span>{{ getPaymentMethodLabel(order.paymentMethod) }}</span>
+                </div>
+                <div class="invoice-shipping-row">
+                  <span>حالة السداد</span>
+                  <span>{{ getPaymentStatusLabel(order.paymentStatus) }}</span>
+                </div>
+                <div class="invoice-shipping-row">
+                  <span>حالة الطلب</span>
+                  <span>{{ getStatusLabel(order.status) }}</span>
+                </div>
+              </div>
+              <div class="invoice-summary">
+                <div class="invoice-summary-row">
+                  <span>عدد المنتجات</span>
+                  <span>{{ itemsCount }}</span>
+                </div>
+                <div class="invoice-summary-row">
+                  <span>سعر المنتجات</span>
+                  <span>{{ subtotal | egpCurrency }}</span>
+                </div>
+                @if (order.discount) {
+                  <div class="invoice-summary-row">
+                    <span>التخفيضات</span>
+                    <span>- {{ order.discount | egpCurrency }}</span>
+                  </div>
+                }
+                @if (couponDiscount) {
+                  <div class="invoice-summary-row">
+                    <span>خصم الكوبون@if (order.couponCode) { ({{ order.couponCode }}) }</span>
+                    <span>- {{ couponDiscount | egpCurrency }}</span>
+                  </div>
+                }
+                <div class="invoice-summary-row">
+                  <span>الشحن</span>
+                  <span>{{ order.shippingCost | egpCurrency }}</span>
+                </div>
+                <div class="invoice-grand-total">
+                  <span>السعر الإجمالي</span>
+                  <span>{{ grandTotal | egpCurrency }}</span>
+                </div>
+              </div>
             </div>
-            <div class="info-item">
-              <span class="info-label">العميل</span>
-              <span class="info-value">{{ order.customer.name || '---' }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">الموبايل</span>
-              <span class="info-value">{{ order.shippingAddress.phone || order.customer.phone || '---' }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">المحافظة</span>
-              <span class="info-value">{{ governorateAr || '---' }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">المدينة</span>
-              <span class="info-value">{{ cityAr || '---' }}</span>
-            </div>
-            @if (order.shippingAddress.district) {
-              <div class="info-item">
-                <span class="info-label">الحي</span>
-                <span class="info-value">{{ districtAr }}</span>
+
+            @if (order.notes) {
+              <div class="invoice-notes">
+                <div class="invoice-notes-label">
+                  <i class="bi bi-chat-left-text"></i>
+                  ملاحظات
+                </div>
+                <div class="invoice-notes-text">{{ order.notes }}</div>
               </div>
             }
-            <div class="info-item">
-              <span class="info-label">العنوان</span>
-              <span class="info-value">{{ order.shippingAddress.address || '---' }}</span>
+
+            <div class="invoice-footer">
+              <span class="invoice-footer-thanks">شكرًا لتسوقك من كاف</span>
             </div>
           </div>
-
-          <!-- Invoice Products Table -->
-          <table class="invoice-products-table">
-            <thead>
-              <tr>
-                <th>صورة المنتج</th>
-                <th>إسم المنتج</th>
-                <th>التاجر</th>
-                <th>الكمية</th>
-                <th>السعر</th>
-                <th>السعر الإجمالي</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of order.items; track item.productId) {
-                <tr>
-                  <td>
-                    @if (item.image) {
-                      <img [src]="item.image" [alt]="item.title" class="invoice-item-img" loading="lazy">
-                    } @else {
-                      <div class="invoice-no-img"><i class="bi bi-image"></i></div>
-                    }
-                  </td>
-                  <td class="product-name-cell">
-                    <div class="fw-semibold">{{ item.titleAr || item.title }}</div>
-                  </td>
-                  <td>{{ item.merchant || '---' }}</td>
-                  <td>{{ item.quantity }}</td>
-                  <td>{{ item.price | egpCurrency }}</td>
-                  <td class="fw-bold">{{ item.total | egpCurrency }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-
-          <!-- Invoice Summary + Shipping Info -->
-          <div class="invoice-bottom-row">
-            <div class="invoice-summary">
-              <div class="invoice-summary-row">
-                <span>عدد المنتجات :</span>
-                <span>{{ itemsCount }}</span>
-              </div>
-              <div class="invoice-summary-row">
-                <span>سعر المنتجات :</span>
-                <span>{{ subtotal | egpCurrency }}</span>
-              </div>
-              @if (order.discount) {
-                <div class="invoice-summary-row">
-                  <span>التخفيضات :</span>
-                  <span>{{ order.discount | egpCurrency }}</span>
-                </div>
-              }
-              @if (couponDiscount) {
-                <div class="invoice-summary-row">
-                  <span>خصم الكوبون@if (order.couponCode) { ({{ order.couponCode }}) } :</span>
-                  <span>{{ couponDiscount | egpCurrency }}</span>
-                </div>
-              }
-              <div class="invoice-summary-row">
-                <span>الشحن :</span>
-                <span>{{ order.shippingCost | egpCurrency }}</span>
-              </div>
-              <div class="invoice-summary-row fw-bold">
-                <span>السعر الإجمالي :</span>
-                <span>{{ grandTotal | egpCurrency }}</span>
-              </div>
-            </div>
-            <div class="invoice-shipping-info">
-              <div class="invoice-summary-row">
-                <span>شركة الشحن :</span>
-                <span class="fw-bold">{{ order.shippingCompany || 'J&T Express' }}</span>
-              </div>
-              <div class="invoice-summary-row">
-                <span>طريقة الدفع :</span>
-                <span class="fw-bold">{{ getPaymentMethodLabel(order.paymentMethod) }}</span>
-              </div>
-              <div class="invoice-summary-row">
-                <span>حالة السداد :</span>
-                <span class="fw-bold">{{ getPaymentStatusLabel(order.paymentStatus) }}</span>
-              </div>
-              <div class="invoice-summary-row">
-                <span>حالة الطلب :</span>
-                <span class="fw-bold">{{ getStatusLabel(order.status) }}</span>
-              </div>
-              @if (order.notes) {
-                <div class="invoice-summary-row">
-                  <span>ملاحظة :</span>
-                  <span class="fw-bold">{{ order.notes }}</span>
-                </div>
-              }
-            </div>
-          </div>
-
         </div>
       </div>
 

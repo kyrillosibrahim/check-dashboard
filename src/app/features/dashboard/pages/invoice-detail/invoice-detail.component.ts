@@ -10,14 +10,13 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { GovernorateService } from '../../../../core/services/governorate.service';
 import { IOrder } from '../../../../core/models/order.model';
 import { IProduct } from '../../../../core/models/product.model';
-import { TimeAgoPipe } from '../../../../shared/pipes/time-ago.pipe';
 import { DateTimePipe } from '../../../../shared/pipes/date-time.pipe';
 import { EgpCurrencyPipe } from '../../../../shared/pipes/egp-currency.pipe';
 import { API_CONFIG } from '../../../../core/config/api.config';
 
 @Component({
   selector: 'app-invoice-detail',
-  imports: [FormsModule, EgpCurrencyPipe, TimeAgoPipe, DateTimePipe],
+  imports: [FormsModule, EgpCurrencyPipe, DateTimePipe],
   templateUrl: './invoice-detail.component.html',
   styleUrl: './invoice-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -130,8 +129,9 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
   private loadSiteLogo(): void {
     this.settingsService.getSettings().subscribe({
       next: (s) => {
-        if (s?.logo) {
-          this.siteLogo = s.logo.startsWith('http') ? s.logo : `${API_CONFIG.uploadsUrl}/${s.logo}`;
+        const src = s?.logoAr || s?.logo;
+        if (src) {
+          this.siteLogo = src.startsWith('http') ? src : `${API_CONFIG.uploadsUrl}/${src}`;
           this.cdr.markForCheck();
         }
       },
