@@ -155,20 +155,27 @@ export class ProductUpdateComponent implements OnInit {
         const c = item.current;
         const oldOriginal = c.originalPrice || 0;
         const oldDiscounted = c.discountedPrice || oldOriginal;
+        const oldWholesale = c.wholesalePrice || 0;
+        // Wholesale unchanged → the product is fine as it is: keep its selling price and discount.
+        const wholesaleSame = item.wholesalePrice === null || item.wholesalePrice === oldWholesale;
         const row: ExistingRow = {
           item,
           image: this.imageUrl(c.image),
-          oldWholesale: c.wholesalePrice || 0,
+          oldWholesale,
           oldOriginal,
           oldDiscounted,
-          wholesale: item.wholesalePrice ?? (c.wholesalePrice || 0),
-          original: item.sellPrice ?? oldOriginal,
+          wholesale: item.wholesalePrice ?? oldWholesale,
+          original: wholesaleSame ? oldOriginal : (item.sellPrice ?? oldOriginal),
           // Keep the product's current discount % as the starting point; the admin edits it.
           discountPct: oldOriginal > 0 ? Math.max(0, Math.round(((oldOriginal - oldDiscounted) / oldOriginal) * 100)) : 0,
           selected: false,
           saved: false,
         };
-        row.selected = this.isChanged(row) && item.match.confidence !== 'low' && this.isValid(row.original, row.discountPct, row.wholesale);
+        row.selected = !wholesaleSame
+          && this.isChanged(row)
+          && item.match.confidence !== 'low'
+          && this.isValid(row.original, row.discountPct, row.wholesale)
+          && this.profit(row.original, row.discountPct, row.wholesale) >= 0;
         this.existingRows.push(row);
       } else if (item.newProduct) {
         const np = item.newProduct;
