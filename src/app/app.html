@@ -49,6 +49,19 @@
         </div>
 
         <div class="nav-item-wrap">
+          <a routerLink="/product-update" routerLinkActive="active"
+             class="nav-item" (click)="closeSidebar()" title="تحديث المنتجات">
+            <i class="bi bi-arrow-repeat"></i>
+            <span>تحديث المنتجات</span>
+          </a>
+          <button class="nav-pin-btn" [class.pinned]="pinned.isPinned('/product-update')"
+                  (click)="togglePin($event, {path:'/product-update', icon:'bi-arrow-repeat', label:'تحديث المنتجات'})"
+                  title="تثبيت في الأعلى">
+            <i class="bi" [class.bi-pin-angle]="!pinned.isPinned('/product-update')" [class.bi-pin-angle-fill]="pinned.isPinned('/product-update')"></i>
+          </button>
+        </div>
+
+        <div class="nav-item-wrap">
           <a routerLink="/wholesale-offers" routerLinkActive="active"
              class="nav-item" (click)="closeSidebar()" title="كافة عروض الجملة">
             <i class="bi bi-cart-plus"></i>

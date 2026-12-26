@@ -32,7 +32,12 @@
                 <img [src]="getImageUrl(product)" [alt]="product.title" class="rounded product-thumb" loading="lazy">
               </td>
               <td>
-                <div class="fw-semibold">{{ product.titleAr || product.title }}</div>
+                <div class="fw-semibold">
+                  {{ product.titleAr || product.title }}
+                  @if (product.awaitingImage) {
+                    <span class="badge bg-warning text-dark ms-1" title="مخفى من الموقع لحد ما تضيف صورة">بانتظار صورة</span>
+                  }
+                </div>
                 <small class="text-secondary">{{ product.brand }}</small>
               </td>
               <td>

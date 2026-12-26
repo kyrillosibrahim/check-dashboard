@@ -1,0 +1,92 @@
+/* ── Input Card ─────────────────────── */
+.input-card {
+  border-right: 4px solid var(--sz-accent);
+}
+
+/* ── Existing Products Table ────────── */
+.update-table {
+  th {
+    font-size: 0.78rem;
+    white-space: nowrap;
+    color: var(--sz-text-secondary, #6c757d);
+  }
+
+  td {
+    font-size: 0.85rem;
+    vertical-align: middle;
+  }
+
+  .product-cell {
+    min-width: 260px;
+  }
+
+  .price-input {
+    width: 100px;
+  }
+
+  .pct-input {
+    width: 70px;
+  }
+}
+
+.thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid var(--sz-border-color, #dee2e6);
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.thumb-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #adb5bd;
+}
+
+.source {
+  font-size: 0.75rem;
+  color: var(--sz-text-secondary, #6c757d);
+  max-width: 340px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.old {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--sz-text-secondary, #6c757d);
+
+  &.diff {
+    color: #d97706;
+    font-weight: 600;
+  }
+}
+
+.row-saved td {
+  opacity: 0.6;
+}
+
+.row-low td {
+  background: rgba(220, 53, 69, 0.04);
+}
+
+/* ── New Products ───────────────────── */
+.new-card {
+  border: 1px solid var(--sz-border-color, #dee2e6);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+
+  &.new-added {
+    border-color: #198754;
+    background: rgba(25, 135, 84, 0.04);
+  }
+
+  .source {
+    max-width: none;
+    white-space: normal;
+  }
+}

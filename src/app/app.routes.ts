@@ -156,6 +156,13 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'product-update',
+    loadComponent: () => import('./features/dashboard/pages/product-update/product-update.component')
+      .then(c => c.ProductUpdateComponent),
+    title: 'Kaf - تحديث المنتجات',
+    canActivate: [authGuard]
+  },
+  {
     path: 'shipping',
     loadComponent: () => import('./features/dashboard/pages/shipping-manage/shipping-manage.component')
       .then(c => c.ShippingManageComponent),

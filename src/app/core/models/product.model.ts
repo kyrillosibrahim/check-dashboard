@@ -57,6 +57,8 @@ export interface IProduct {
 
   // Wholesale offers section flag
   isWholesaleOffer?: boolean;
+  /** Added without an image — hidden from the storefront until one is added */
+  awaitingImage?: boolean;
 
   // SEO fields
   metaTitle?: string;

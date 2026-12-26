@@ -287,6 +287,9 @@ export class ProductFormComponent implements OnInit, OnChanges {
     }
 
     const v = this.form.value;
+    // A product waiting for its image stays a hidden draft until one is added —
+    // never publish it with the random placeholder below.
+    const keepDraft = !!this.product?.awaitingImage && this.mainImages.length === 0;
     const originalPrice = +v.originalPrice;
     const discountedPrice = +v.discountedPrice;
     const wholesalePrice = +v.wholesalePrice;
@@ -315,7 +318,8 @@ export class ProductFormComponent implements OnInit, OnChanges {
       categoryId: this.categories.find(c => c.slug === v.category)?.id || 0,
       category: v.category,
       subcategory: v.subcategory || undefined,
-      images: this.mainImages.length > 0 ? this.mainImages : (this.hideMainImages ? [] : ['https://picsum.photos/seed/new/600/600']),
+      images: this.mainImages.length > 0 ? this.mainImages : ((this.hideMainImages || keepDraft) ? [] : ['https://picsum.photos/seed/new/600/600']),
+      awaitingImage: keepDraft || undefined,
       naturalImages: this.realImages.length > 0 ? this.realImages : undefined,
       swiperImages: this.swiperImages.length > 0 ? this.swiperImages : undefined,
       brand: v.brand,

@@ -4,6 +4,30 @@ import { Observable } from 'rxjs';
 import { IProduct } from '../models/product.model';
 import { API_CONFIG } from '../config/api.config';
 
+export interface PriceUpdate {
+  id: string;
+  variantIndex?: number | null;
+  wholesalePrice: number;
+  originalPrice: number;
+  discountedPrice: number;
+}
+
+export interface AiProductItem {
+  sourceText: string;
+  wholesalePrice: number | null;
+  sellPrice: number | null;
+  match: { productId: string | null; variantIndex: number | null; confidence: 'high' | 'medium' | 'low'; reason: string };
+  newProduct: {
+    titleAr: string; title: string; descriptionAr: string; description: string;
+    category: string | null; subcategory: string | null; brand: string; isNewBrand: boolean;
+  } | null;
+  current?: {
+    titleAr: string; variantNameAr: string; brand: string;
+    wholesalePrice: number | null; originalPrice: number | null; discountedPrice: number | null;
+    image: string; categoryFolder: string; slug: string;
+  };
+}
+
 export interface PaginatedProducts {
   products: IProduct[];
   total: number;
@@ -61,6 +85,27 @@ export class ProductService {
     });
   }
 
+  /** AI reads a supplier's price list and matches it to the catalog («تحديث المنتجات»). */
+  analyzeText(text: string, merchant: string): Observable<{ items: AiProductItem[] }> {
+    return this.http.post<{ items: AiProductItem[] }>(`${API_CONFIG.productsUrl}/ai/analyze`, { text, merchant });
+  }
+
+  /** Price-only update — never touches images (unlike updateProduct, which recreates the product). */
+  updatePrices(updates: PriceUpdate[]): Observable<{ updated: number; matched: number; invalid: { index: number; id: string; error: string }[] }> {
+    return this.http.patch<{ updated: number; matched: number; invalid: { index: number; id: string; error: string }[] }>(`${API_CONFIG.productsUrl}/prices`, { updates });
+  }
+
+  /** Creates a product from JSON with no images; the server keeps it hidden until an image is added. */
+  createDraftProduct(product: Partial<IProduct> & { title: string; category: string }): Observable<{ message: string; product: IProduct }> {
+    return this.http.post<{ message: string; product: IProduct }>(API_CONFIG.productsUrl, {
+      ...product,
+      productName: product.title,
+      awaitingImage: true,
+      tags: JSON.stringify(product.tags || []),
+      filterTags: JSON.stringify(product.filterTags || []),
+    });
+  }
+
   deleteProduct(category: string, slug: string): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${API_CONFIG.productsUrl}/${category}/${slug}`);
   }
@@ -95,6 +140,7 @@ export class ProductService {
     fd.append('titleAr', product.titleAr || '');
     fd.append('brand', product.brand || '');
     fd.append('merchant', product.merchant || '');
+    if (product.awaitingImage) fd.append('awaitingImage', 'true');
     fd.append('price', String(product.price || 0));
     fd.append('wholesalePrice', String(product.wholesalePrice || 0));
     fd.append('originalPrice', String(product.originalPrice || product.price || 0));
