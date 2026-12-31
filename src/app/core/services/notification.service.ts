@@ -8,8 +8,9 @@ export interface SendNotificationPayload {
   title: string;
   body: string;
   link?: string;
-  coupon?: { code: string; discountPercentage: number };
-  target: 'all' | { orderStatus: string } | { userIds: string[] };
+  coupon?: { code: string; discountPercentage: number; durationHours?: number };
+  /** 'none' = public coupon only (no notification is sent). */
+  target: 'all' | 'none' | { orderStatus: string } | { userIds: string[] };
 }
 
 export interface SentCampaign {
