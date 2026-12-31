@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import Swal from 'sweetalert2';
 import { NotificationService, SendNotificationPayload } from '../../../../core/services/notification.service';
+import { SiteService } from '../../../../core/services/site.service';
 
 type Audience = 'all' | 'orderStatus';
 
@@ -16,6 +17,7 @@ type Audience = 'all' | 'orderStatus';
 export class CustomerNotificationsComponent {
   private notificationService = inject(NotificationService);
   private cdr = inject(ChangeDetectorRef);
+  siteService = inject(SiteService);
 
   /** Fixed per route: /customer-notifications sends messages, /discount-codes sends coupons. */
   readonly type: 'general' | 'coupon' = inject(ActivatedRoute).snapshot.data['type'] === 'coupon' ? 'coupon' : 'general';

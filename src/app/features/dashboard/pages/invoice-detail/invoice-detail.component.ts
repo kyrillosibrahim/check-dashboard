@@ -8,6 +8,7 @@ import { SettingsService } from '../../../../core/services/settings.service';
 import { ProductService } from '../../../../core/services/product.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { GovernorateService } from '../../../../core/services/governorate.service';
+import { SiteService } from '../../../../core/services/site.service';
 import { IOrder } from '../../../../core/models/order.model';
 import { IProduct } from '../../../../core/models/product.model';
 import { DateTimePipe } from '../../../../shared/pipes/date-time.pipe';
@@ -30,6 +31,7 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
   private governorateService = inject(GovernorateService);
   private cdr = inject(ChangeDetectorRef);
   authService = inject(AuthService);
+  siteService = inject(SiteService);
 
   order: IOrder | null = null;
   governorateAr = '';

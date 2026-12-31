@@ -9,6 +9,8 @@ import { KeepAliveService } from './core/services/keep-alive.service';
 import { BadgeService } from './core/services/badge.service';
 import { SidebarStateService } from './core/services/sidebar-state.service';
 import { PinnedShortcutsService, PinnedItem } from './core/services/pinned-shortcuts.service';
+import { SiteService, SiteId } from './core/services/site.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-root',
@@ -24,6 +26,7 @@ export class App {
   badges = inject(BadgeService);
   sidebarState = inject(SidebarStateService);
   pinned = inject(PinnedShortcutsService);
+  siteService = inject(SiteService);
   private activityTracker = inject(ActivityTrackerService);
   private keepAlive = inject(KeepAliveService);
   private router = inject(Router);
@@ -75,6 +78,19 @@ export class App {
     event.preventDefault();
     event.stopPropagation();
     this.pinned.toggle(item);
+  }
+
+  async switchSite(id: SiteId): Promise<void> {
+    if (id === this.siteService.current()) return;
+    const result = await Swal.fire({
+      title: `التبديل إلى «${this.siteService.labelFor(id)}»؟`,
+      text: 'سيتم إعادة تحميل الصفحة لعرض بيانات المتجر المختار.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'تبديل',
+      cancelButtonText: 'إلغاء',
+    });
+    if (result.isConfirmed) this.siteService.set(id);
   }
 
   logout(): void {

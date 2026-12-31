@@ -436,6 +436,17 @@
         </button>
       </header>
 
+      <!-- Store Switcher (all screen sizes) -->
+      <div class="site-switcher-bar">
+        <span class="site-switcher-label"><i class="bi bi-shop"></i> المتجر الحالي:</span>
+        <div class="site-switcher" role="group" aria-label="اختيار المتجر">
+          @for (s of siteService.sites; track s.id) {
+            <button type="button" class="site-switcher-btn" [class.active]="siteService.current() === s.id"
+                    [attr.aria-pressed]="siteService.current() === s.id" (click)="switchSite(s.id)">{{ s.label }}</button>
+          }
+        </div>
+      </div>
+
       <!-- Pinned Shortcuts Bar -->
       @if (pinned.items().length > 0) {
         <div class="pinned-bar">

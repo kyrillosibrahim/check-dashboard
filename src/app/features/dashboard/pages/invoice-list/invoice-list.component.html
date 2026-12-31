@@ -63,10 +63,20 @@
           <i class="bi bi-x-lg"></i>
         </button>
       }
+      <select class="form-select" [(ngModel)]="siteFilter" style="max-width: 160px;" aria-label="فلترة حسب المتجر">
+        <option value="">الكل</option>
+        @for (s of siteService.sites; track s.id) {
+          <option [value]="s.id">{{ s.label }}</option>
+        }
+      </select>
     </div>
     @if (searchTerm && filteredOrders.length === 0) {
       <div class="no-results mt-2">
         <i class="bi bi-emoji-frown me-1"></i> لا توجد نتائج للبحث "{{ searchTerm }}"
+      </div>
+    } @else if (siteFilter && filteredOrders.length === 0) {
+      <div class="no-results mt-2">
+        <i class="bi bi-emoji-frown me-1"></i> لا توجد فواتير لمتجر «{{ siteService.labelFor(siteFilter) }}»
       </div>
     } @else if (searchTerm) {
       <small class="text-secondary mt-1 d-block">تم العثور على {{ filteredOrders.length }} نتيجة</small>
@@ -99,6 +109,7 @@
             <th>#</th>
             <th>الطلب</th>
             <th>العميل</th>
+            <th>المتجر</th>
             <th>المنتجات</th>
             <th>الكمية</th>
             <th>السعر</th>
@@ -126,6 +137,11 @@
               <td class="customer-col">
                 <div class="customer-name">{{ order.customer.name || '---' }}</div>
                 <div class="customer-phone">{{ order.customer.phone || '' }}</div>
+              </td>
+
+              <!-- Store Column -->
+              <td class="site-col">
+                <span class="site-scope-note">{{ siteService.labelFor(order.site) }}</span>
               </td>
 
               <!-- Products Column -->

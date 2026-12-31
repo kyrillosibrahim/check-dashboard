@@ -5,6 +5,7 @@ import { ArDatePipe } from '../../../../shared/pipes/ar-date.pipe';
 import { TimeAgoPipe } from '../../../../shared/pipes/time-ago.pipe';
 import { DateTimePipe } from '../../../../shared/pipes/date-time.pipe';
 import { SiteVisitService, ISiteVisit } from '../../../../core/services/site-visit.service';
+import { SiteService } from '../../../../core/services/site.service';
 
 @Component({
   selector: 'app-customer-visits',
@@ -16,6 +17,7 @@ import { SiteVisitService, ISiteVisit } from '../../../../core/services/site-vis
 })
 export class CustomerVisitsComponent implements OnInit {
   private visitService = inject(SiteVisitService);
+  siteService = inject(SiteService);
 
   visits = signal<ISiteVisit[]>([]);
   loading = signal(false);
@@ -39,7 +41,7 @@ export class CustomerVisitsComponent implements OnInit {
     this.loading.set(true);
     this.error.set('');
     this.page.set(1);
-    this.visitService.getVisits(this.fromDate(), this.toDate()).subscribe({
+    this.visitService.getVisits(this.fromDate(), this.toDate(), undefined, this.siteService.current()).subscribe({
       next: data => {
         this.visits.set(data);
         this.loading.set(false);

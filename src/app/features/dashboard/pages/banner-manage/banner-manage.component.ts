@@ -5,6 +5,7 @@ import { ImageCompressionService } from '../../../../core/services/image-compres
 import { IBanner } from '../../../../core/models/banner.model';
 import { API_CONFIG } from '../../../../core/config/api.config';
 import { BackupService } from '../../../../core/services/backup.service';
+import { SiteService } from '../../../../core/services/site.service';
 import { PasteImageDirective } from '../../../../core/directives/paste-image.directive';
 import Swal from 'sweetalert2';
 
@@ -20,6 +21,7 @@ export class BannerManageComponent implements OnInit {
   private compressionService = inject(ImageCompressionService);
   private cdr = inject(ChangeDetectorRef);
   private backupService = inject(BackupService);
+  siteService = inject(SiteService);
 
   banners: IBanner[] = [];
   bannerLink = '';

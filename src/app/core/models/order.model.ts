@@ -43,4 +43,6 @@ export interface IOrder {
   date: string;
   storeProfitTotal: number;
   systemCommission: number;
+  /** Storefront the order came from ('kaf' | 'perfume'); older orders have none = kaf. */
+  site?: string;
 }

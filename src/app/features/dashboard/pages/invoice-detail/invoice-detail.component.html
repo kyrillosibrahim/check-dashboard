@@ -33,6 +33,10 @@
           <span class="info-label">العميل :</span>
           <span class="info-value">{{ order.customer.name || '---' }}</span>
         </div>
+        <div class="info-row">
+          <span class="info-label">المتجر :</span>
+          <span class="info-value">{{ siteService.labelFor(order.site) }}</span>
+        </div>
       </div>
     </div>
   </div>

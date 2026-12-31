@@ -7,6 +7,7 @@ import { IProduct } from '../../../../core/models/product.model';
 import { IBrand } from '../../../../core/models/brand.model';
 import { API_CONFIG } from '../../../../core/config/api.config';
 import { CloudinaryService } from '../../../../core/services/cloudinary.service';
+import { SiteService } from '../../../../core/services/site.service';
 import { PasteImageDirective } from '../../../../core/directives/paste-image.directive';
 import Swal from 'sweetalert2';
 
@@ -23,6 +24,7 @@ export class NaturalProductsComponent implements OnInit {
   private brandService = inject(BrandService);
   private cdr = inject(ChangeDetectorRef);
   private cloudinaryService = inject(CloudinaryService);
+  siteService = inject(SiteService);
 
   // Natural products (videos with links)
   naturalProducts: { video: string; link: string }[] = [];

@@ -1,5 +1,6 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { readStoredSite } from '../services/site.service';
 
 /**
  * In production `baseUrl` is '' (same-origin via the Vercel proxy), and every URL
@@ -21,9 +22,13 @@ function isBackendRequest(url: string): boolean {
  * Reads also get a `_ts` cache-buster: endpoints shared with the storefront answer
  * with `Cache-Control: public, max-age=1800`, so without it the browser keeps
  * serving a pre-edit copy and a saved change looks lost until that copy expires.
+ *
+ * `X-Site` tells the backend which storefront (kaf / perfume) the request targets,
+ * so settings, banners and coupons are read and saved for the selected store.
  */
 export const adminKeyInterceptor: HttpInterceptorFn = (req, next) => {
   if (isBackendRequest(req.url)) {
+    req = req.clone({ setHeaders: { 'X-Site': readStoredSite() } });
     if (environment.adminApiKey) {
       req = req.clone({ setHeaders: { 'x-admin-key': environment.adminApiKey } });
     }

@@ -7,6 +7,7 @@ import {
   ICustomerActivity,
   ICustomerActivitySummary,
 } from '../../../../core/services/customer-activity.service';
+import { SiteService } from '../../../../core/services/site.service';
 import { formatArDate, formatDateTime, formatTimeAgo } from '../../../../shared/utils/date-format';
 
 interface DisplayCustomerActivity extends ICustomerActivity {
@@ -28,6 +29,7 @@ interface DisplayCustomerActivity extends ICustomerActivity {
 })
 export class CustomerActivityComponent implements OnInit {
   private activityService = inject(CustomerActivityService);
+  siteService = inject(SiteService);
 
   rows = signal<DisplayCustomerActivity[]>([]);
   summary = signal<ICustomerActivitySummary | null>(null);
@@ -89,6 +91,7 @@ export class CustomerActivityComponent implements OnInit {
       device: this.device(),
       page: this.page(),
       limit: this.pageSize,
+      site: this.siteService.current(),
     }).subscribe({
       next: response => {
         this.rows.set(response.items.map(row => decorate(row)));

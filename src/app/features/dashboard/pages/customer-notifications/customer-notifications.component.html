@@ -3,6 +3,7 @@
     <h1 class="page-title mb-0">
       @if (type === 'coupon') {
         <i class="bi bi-ticket-perforated"></i> إرسال كود خصم للعملاء
+        <span class="site-scope-note mx-2">الكود لمتجر: {{ siteService.currentLabel() }}</span>
       } @else {
         <i class="bi bi-bell"></i> إرسال إشعارات للعملاء
       }

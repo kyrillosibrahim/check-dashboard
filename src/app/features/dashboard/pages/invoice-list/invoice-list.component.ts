@@ -10,6 +10,7 @@ import { DateTimePipe } from '../../../../shared/pipes/date-time.pipe';
 import { API_CONFIG } from '../../../../core/config/api.config';
 import { BackupService } from '../../../../core/services/backup.service';
 import { AuthService } from '../../../../core/services/auth.service';
+import { SiteService, SiteId } from '../../../../core/services/site.service';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -24,11 +25,14 @@ export class InvoiceListComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private backupService = inject(BackupService);
   authService = inject(AuthService);
+  siteService = inject(SiteService);
 
   orders: IOrder[] = [];
   isLoading = true;
   error = '';
   searchTerm = '';
+  /** Client-side store filter; '' = all stores. */
+  siteFilter: '' | SiteId = '';
 
   ngOnInit(): void {
     this.loadOrders();
@@ -58,9 +62,12 @@ export class InvoiceListComponent implements OnInit {
   }
 
   get filteredOrders(): IOrder[] {
-    if (!this.searchTerm.trim()) return this.orders;
+    const orders = this.siteFilter
+      ? this.orders.filter(o => (o.site || 'kaf') === this.siteFilter)
+      : this.orders;
+    if (!this.searchTerm.trim()) return orders;
     const term = this.searchTerm.trim().toLowerCase();
-    return this.orders.filter(o =>
+    return orders.filter(o =>
       o.id.toLowerCase().includes(term) ||
       (o.customer?.name || '').toLowerCase().includes(term) ||
       (o.customer?.phone || '').includes(term)

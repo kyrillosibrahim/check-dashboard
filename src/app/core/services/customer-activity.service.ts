@@ -78,6 +78,7 @@ export class CustomerActivityService {
     device?: '' | 'mobile' | 'desktop';
     page?: number;
     limit?: number;
+    site?: string;
   }): Observable<ICustomerActivityPage> {
     let params = new HttpParams();
     if (opts.from) params = params.set('from', opts.from);
@@ -88,13 +89,15 @@ export class CustomerActivityService {
     if (opts.device) params = params.set('device', opts.device);
     if (opts.page !== undefined) params = params.set('page', opts.page);
     if (opts.limit !== undefined) params = params.set('limit', opts.limit);
+    if (opts.site) params = params.set('site', opts.site);
     return this.http.get<ICustomerActivityPage>(API_CONFIG.customerActivityUrl, { params });
   }
 
-  getFunnel(from?: string, to?: string): Observable<ICustomerFunnel> {
+  getFunnel(from?: string, to?: string, site?: string): Observable<ICustomerFunnel> {
     let params = new HttpParams();
     if (from) params = params.set('from', from);
     if (to) params = params.set('to', to);
+    if (site) params = params.set('site', site);
     return this.http.get<ICustomerFunnel>(API_CONFIG.customerActivityFunnelUrl, { params });
   }
 

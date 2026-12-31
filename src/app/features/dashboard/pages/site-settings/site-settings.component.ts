@@ -10,6 +10,7 @@ import { IBrand } from '../../../../core/models/brand.model';
 import { ICategory } from '../../../../core/models/category.model';
 import { API_CONFIG } from '../../../../core/config/api.config';
 import { BackupService } from '../../../../core/services/backup.service';
+import { SiteService } from '../../../../core/services/site.service';
 import { PasteImageDirective } from '../../../../core/directives/paste-image.directive';
 import Swal from 'sweetalert2';
 
@@ -27,6 +28,7 @@ export class SiteSettingsComponent implements OnInit {
   private categoryService = inject(CategoryService);
   private cdr = inject(ChangeDetectorRef);
   private backupService = inject(BackupService);
+  siteService = inject(SiteService);
 
   settings: ISiteSettings = {
     logo: '',

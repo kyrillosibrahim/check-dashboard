@@ -275,6 +275,40 @@ $header-height: 56px;
   }
 }
 
+// ── Store Switcher ──
+.site-switcher-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 1.5rem;
+  background: var(--sz-bg-card);
+  border-bottom: 1px solid var(--sz-border-color);
+  font-size: 0.85rem;
+  color: var(--sz-text-secondary);
+}
+
+.site-switcher {
+  display: inline-flex;
+  border: 1px solid var(--sz-border-color);
+  border-radius: 999px;
+  padding: 2px;
+}
+
+.site-switcher-btn {
+  border: none;
+  background: none;
+  padding: 4px 14px;
+  border-radius: 999px;
+  color: var(--sz-text-primary);
+  font-weight: 600;
+  cursor: pointer;
+
+  &.active {
+    background: var(--sz-accent);
+    color: #fff;
+  }
+}
+
 // ── Pinned Shortcuts Bar (sticky, follows across pages) ──
 .pinned-bar {
   position: sticky;
@@ -456,6 +490,7 @@ $header-height: 56px;
   .logout-mobile,
   .hamburger,
   .pinned-bar,
+  .site-switcher-bar,
   .ga-alert-banner {
     display: none !important;
   }

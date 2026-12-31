@@ -5,6 +5,7 @@ import {
   ICustomerFunnel,
   ICustomerFunnelStage,
 } from '../../../../core/services/customer-activity.service';
+import { SiteService } from '../../../../core/services/site.service';
 
 interface DisplayFunnelStage extends ICustomerFunnelStage {
   value: number;
@@ -23,6 +24,7 @@ interface DisplayFunnelStage extends ICustomerFunnelStage {
 })
 export class CustomerFunnelComponent implements OnInit {
   private activityService = inject(CustomerActivityService);
+  siteService = inject(SiteService);
 
   funnel = signal<ICustomerFunnel | null>(null);
   loading = signal(false);
@@ -68,7 +70,7 @@ export class CustomerFunnelComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.activityService.getFunnel(this.fromDate(), this.toDate()).subscribe({
+    this.activityService.getFunnel(this.fromDate(), this.toDate(), this.siteService.current()).subscribe({
       next: response => {
         this.funnel.set(response);
         this.loading.set(false);

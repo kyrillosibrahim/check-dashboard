@@ -18,10 +18,11 @@ export interface ISiteVisit {
 export class SiteVisitService {
   private http = inject(HttpClient);
 
-  getVisits(from?: string, to?: string, limit = 200): Observable<ISiteVisit[]> {
+  getVisits(from?: string, to?: string, limit = 200, site?: string): Observable<ISiteVisit[]> {
     let url = `${API_CONFIG.siteVisitsUrl}?limit=${limit}`;
     if (from) url += `&from=${from}`;
     if (to)   url += `&to=${to}`;
+    if (site) url += `&site=${site}`;
     return this.http.get<ISiteVisit[]>(url);
   }
 
