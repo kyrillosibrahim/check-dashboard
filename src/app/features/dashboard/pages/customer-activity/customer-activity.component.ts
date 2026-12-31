@@ -188,7 +188,7 @@ export class CustomerActivityComponent implements OnInit {
 
   clearAll(): void {
     Swal.fire({
-      title: 'مسح السجل بالكامل؟',
+      title: `مسح سجل «${this.siteService.currentLabel()}» بالكامل؟`,
       text: 'هذا الإجراء لا يمكن التراجع عنه.',
       icon: 'warning',
       showCancelButton: true,
@@ -197,7 +197,7 @@ export class CustomerActivityComponent implements OnInit {
       confirmButtonColor: '#dc3545',
     }).then(res => {
       if (!res.isConfirmed) return;
-      this.activityService.deleteAll().subscribe({
+      this.activityService.deleteAll(this.siteService.current()).subscribe({
         next: () => {
           this.rows.set([]);
           this.summary.set(null);

@@ -8,8 +8,10 @@ import { API_CONFIG } from '../config/api.config';
 export class SettingsService {
   private http = inject(HttpClient);
 
-  getSettings(): Observable<ISiteSettings> {
-    return this.http.get<ISiteSettings>(API_CONFIG.settingsUrl);
+  /** `site` reads another store's settings than the one selected in the switcher. */
+  getSettings(site?: string): Observable<ISiteSettings> {
+    const headers = site ? { 'X-Site': site } : undefined;
+    return this.http.get<ISiteSettings>(API_CONFIG.settingsUrl, { headers });
   }
 
   updateSettings(formData: FormData): Observable<ISiteSettings> {

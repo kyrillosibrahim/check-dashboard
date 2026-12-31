@@ -101,8 +101,9 @@ export class CustomerActivityService {
     return this.http.get<ICustomerFunnel>(API_CONFIG.customerActivityFunnelUrl, { params });
   }
 
-  deleteAll(): Observable<{ success: boolean }> {
-    return this.http.delete<{ success: boolean }>(API_CONFIG.customerActivityUrl);
+  /** Clears one store's log only (`site`); the backend wipes every store without it. */
+  deleteAll(site: string): Observable<{ success: boolean }> {
+    return this.http.delete<{ success: boolean }>(API_CONFIG.customerActivityUrl, { params: { site } });
   }
 
   deleteOne(id: string): Observable<{ success: boolean; deleted: number }> {

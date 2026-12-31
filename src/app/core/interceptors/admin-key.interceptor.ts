@@ -28,7 +28,10 @@ function isBackendRequest(url: string): boolean {
  */
 export const adminKeyInterceptor: HttpInterceptorFn = (req, next) => {
   if (isBackendRequest(req.url)) {
-    req = req.clone({ setHeaders: { 'X-Site': readStoredSite() } });
+    // A caller may target a specific store (e.g. an invoice's own store).
+    if (!req.headers.has('X-Site')) {
+      req = req.clone({ setHeaders: { 'X-Site': readStoredSite() } });
+    }
     if (environment.adminApiKey) {
       req = req.clone({ setHeaders: { 'x-admin-key': environment.adminApiKey } });
     }

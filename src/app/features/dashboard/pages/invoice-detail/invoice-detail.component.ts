@@ -56,13 +56,14 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
         };
         this.loadLocalizedAddress();
         this.updatePrintTitle();
+        // The invoice carries the logo of the store the order came from.
+        this.loadSiteLogo(order.site);
         this.cdr.markForCheck();
       },
       error: () => {
         this.router.navigate(['/invoices']);
       }
     });
-    this.loadSiteLogo();
     this.productService.getAll().subscribe({
       next: (products) => { this.products = products; },
       error: () => {}
@@ -128,8 +129,8 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
     });
   }
 
-  private loadSiteLogo(): void {
-    this.settingsService.getSettings().subscribe({
+  private loadSiteLogo(site?: string): void {
+    this.settingsService.getSettings(site || 'kaf').subscribe({
       next: (s) => {
         const src = s?.logoAr || s?.logo;
         if (src) {

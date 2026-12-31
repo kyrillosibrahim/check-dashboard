@@ -26,7 +26,8 @@ export class SiteVisitService {
     return this.http.get<ISiteVisit[]>(url);
   }
 
-  deleteAll(): Observable<{ success: boolean }> {
-    return this.http.delete<{ success: boolean }>(API_CONFIG.siteVisitsUrl);
+  /** Clears one store's visits only (`site`); the backend wipes every store without it. */
+  deleteAll(site: string): Observable<{ success: boolean }> {
+    return this.http.delete<{ success: boolean }>(API_CONFIG.siteVisitsUrl, { params: { site } });
   }
 }
