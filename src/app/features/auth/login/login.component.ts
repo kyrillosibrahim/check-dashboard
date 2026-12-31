@@ -40,25 +40,31 @@ export class LoginComponent {
 
     this.isLoading.set(true);
 
-    setTimeout(() => {
-      const success = this.authService.login(this.username, this.password);
-      this.isLoading.set(false);
+    this.authService.login(this.username, this.password).subscribe({
+      next: success => {
+        this.isLoading.set(false);
 
-      if (success) {
-        this.failedAttempts.set(0);
-        this.router.navigate(['/products']);
-      } else {
-        const attempts = this.failedAttempts() + 1;
-        this.failedAttempts.set(attempts);
-
-        if (attempts >= 5) {
-          this.lockAccount();
+        if (success) {
+          this.failedAttempts.set(0);
+          this.router.navigate(['/products']);
         } else {
-          this.errorMessage.set(`اسم المستخدم أو كلمة المرور غير صحيحة. (${attempts}/5 محاولات)`);
+          const attempts = this.failedAttempts() + 1;
+          this.failedAttempts.set(attempts);
+
+          if (attempts >= 5) {
+            this.lockAccount();
+          } else {
+            this.errorMessage.set(`اسم المستخدم أو كلمة المرور غير صحيحة. (${attempts}/5 محاولات)`);
+          }
+          this.password = '';
         }
-        this.password = '';
-      }
-    }, 600);
+      },
+      error: err => {
+        // Server/network problem (e.g. 429 too many attempts, 503 not configured) — not a wrong password.
+        this.isLoading.set(false);
+        this.errorMessage.set(err?.error?.error || 'تعذّر الاتصال بالسيرفر، حاول مرة أخرى');
+      },
+    });
   }
 
   private lockAccount(): void {

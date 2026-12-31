@@ -1,31 +1,52 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { Observable, catchError, map, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-const STORAGE_KEY = 'kaf-auth-session';
-const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
-const SESSION_REFRESH_AFTER_MS = HOUR_MS; // rewrite the timestamp at most once an hour
+const STORAGE_KEY = 'kaf-admin-session';
+const LEGACY_STORAGE_KEY = 'kaf-auth-session'; // old client-side session, no longer valid
+const SESSION_REFRESH_AFTER_MS = 60 * 60 * 1000; // ask for a fresh token at most once an hour
 
-interface AdminAccount {
+/** What /api/auth/admin-login and /admin-refresh return. */
+interface AdminSessionResponse {
+  token: string;
   username: string;
-  password: string;
-  alertOnLogin: boolean;
-  persistent: boolean; // false → sessionStorage (dies with tab)
-  maxSessionMs: number; // sliding expiry, refreshed on every visit
+  isOwner: boolean;
+  persistent: boolean;
+  expiresAt: string;
 }
 
-const ADMINS: ReadonlyArray<AdminAccount> = [
-  { username: 'admin', password: '012011010', alertOnLogin: false, persistent: true,  maxSessionMs: 30 * DAY_MS },
-  { username: 'koko',  password: '012011010', alertOnLogin: true,  persistent: false, maxSessionMs: 12 * HOUR_MS },
-];
-
-interface SessionPayload {
-  username: string;
-  ts: number;
+interface StoredSession extends AdminSessionResponse {
+  refreshedAt: number;
 }
 
+function readStoredSession(): StoredSession | null {
+  const raw = sessionStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(STORAGE_KEY);
+  if (!raw) return null;
+  try {
+    const session = JSON.parse(raw) as StoredSession;
+    if (!session?.token || !session.username) return null;
+    if (new Date(session.expiresAt).getTime() <= Date.now()) return null;
+    return session;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The dashboard token for the API interceptor. A plain function (no DI) so the
+ * interceptor does not depend on AuthService, which itself uses HttpClient.
+ */
+export function readAdminToken(): string | null {
+  return readStoredSession()?.token ?? null;
+}
+
+/**
+ * Dashboard sign-in. Credentials are checked by the server (ADMIN_ACCOUNTS env),
+ * which returns a signed, expiring token sent as `Authorization: Bearer` on
+ * every API call. Nothing secret lives in this bundle.
+ */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private router = inject(Router);
@@ -33,61 +54,58 @@ export class AuthService {
 
   private _isLoggedIn = signal<boolean>(false);
   private _currentUser = signal<string | null>(null);
+  private _isOwner = signal<boolean>(false);
 
   readonly isLoggedIn = this._isLoggedIn.asReadonly();
   readonly currentUser = this._currentUser.asReadonly();
-  readonly isAdmin = computed(() => this._currentUser() === 'admin');
+  readonly isAdmin = computed(() => this._isOwner());
 
   constructor() {
-    const session = this.readSession();
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+    sessionStorage.removeItem(LEGACY_STORAGE_KEY);
+    const session = readStoredSession();
     if (session) {
-      this._isLoggedIn.set(true);
-      this._currentUser.set(session.username);
-      this.touchSession(session);
+      this.applySession(session);
+      // Deferred: the refresh request runs through the interceptor, which must
+      // not see this service mid-construction.
+      queueMicrotask(() => this.refreshIfDue(session));
     } else {
       this.clearSession();
     }
   }
 
-  login(username: string, password: string): boolean {
-    const cleanUsername = username.trim().toLowerCase();
-    const cleanPassword = password.trim();
-
-    const admin = ADMINS.find(
-      a => a.username === cleanUsername && a.password === cleanPassword
-    );
-    if (!admin) return false;
-
-    this.clearSession();
-    this.writeSession(admin, Date.now());
-
-    this._isLoggedIn.set(true);
-    this._currentUser.set(admin.username);
-
-    if (admin.alertOnLogin) {
-      this.http
-        .post(`${environment.baseUrl}/api/notifications/login-alert`, {
-          username: admin.username,
+  /** Resolves true on success; false for wrong credentials. Errors carry the server message. */
+  login(username: string, password: string): Observable<boolean> {
+    return this.http
+      .post<AdminSessionResponse>(`${environment.baseUrl}/api/auth/admin-login`, {
+        username: username.trim(),
+        password: password.trim(),
+      })
+      .pipe(
+        map(res => {
+          this.clearSession();
+          this.storeSession(res);
+          return true;
+        }),
+        catchError(err => {
+          if (err?.status === 401) return of(false);
+          throw err;
         })
-        .subscribe({
-          error: err => console.warn('[login-alert] failed:', err?.message ?? err),
-        });
-    }
-
-    return true;
+      );
   }
 
   logout(): void {
     this.clearSession();
     this._isLoggedIn.set(false);
     this._currentUser.set(null);
+    this._isOwner.set(false);
     this.router.navigate(['/login']);
   }
 
   checkSession(): boolean {
-    const session = this.readSession();
+    const session = readStoredSession();
     if (!session) return false;
-    this.touchSession(session);
+    this.refreshIfDue(session);
     return true;
   }
 
@@ -95,33 +113,29 @@ export class AuthService {
     return this._currentUser();
   }
 
-  private readSession(): SessionPayload | null {
-    const raw = sessionStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    try {
-      const parsed = JSON.parse(atob(raw)) as Partial<SessionPayload>;
-      if (!parsed?.username || !parsed.ts) return null;
-      const admin = ADMINS.find(a => a.username === parsed.username);
-      if (!admin) return null;
-      if (Date.now() - parsed.ts > admin.maxSessionMs) return null;
-      return { username: parsed.username, ts: parsed.ts };
-    } catch {
-      return null;
-    }
-  }
-
-  private writeSession(admin: AdminAccount, ts: number): void {
-    const payload: SessionPayload = { username: admin.username, ts };
-    const encoded = btoa(JSON.stringify(payload));
-    const store = admin.persistent ? localStorage : sessionStorage;
-    store.setItem(STORAGE_KEY, encoded);
-  }
-
   // Slides the expiry forward, so an account in regular use never has to log in again.
-  private touchSession(session: SessionPayload): void {
-    if (Date.now() - session.ts < SESSION_REFRESH_AFTER_MS) return;
-    const admin = ADMINS.find(a => a.username === session.username);
-    if (admin) this.writeSession(admin, Date.now());
+  private refreshIfDue(session: StoredSession): void {
+    if (Date.now() - session.refreshedAt < SESSION_REFRESH_AFTER_MS) return;
+    // Persist the attempt first so guard checks on later navigations don't fire more refreshes.
+    session.refreshedAt = Date.now();
+    (session.persistent ? localStorage : sessionStorage).setItem(STORAGE_KEY, JSON.stringify(session));
+    this.http.post<AdminSessionResponse>(`${environment.baseUrl}/api/auth/admin-refresh`, {}).subscribe({
+      next: res => this.storeSession(res),
+      error: () => { /* 401/403 are handled by the interceptor (logout); others retry next visit */ },
+    });
+  }
+
+  private storeSession(res: AdminSessionResponse): void {
+    const session: StoredSession = { ...res, refreshedAt: Date.now() };
+    const store = res.persistent ? localStorage : sessionStorage;
+    store.setItem(STORAGE_KEY, JSON.stringify(session));
+    this.applySession(session);
+  }
+
+  private applySession(session: StoredSession): void {
+    this._isLoggedIn.set(true);
+    this._currentUser.set(session.username);
+    this._isOwner.set(!!session.isOwner);
   }
 
   private clearSession(): void {

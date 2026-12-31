@@ -4,7 +4,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { filter } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AuthService } from './auth.service';
+import { AuthService, readAdminToken } from './auth.service';
 
 interface CurrentEntry {
   username: string;
@@ -90,8 +90,14 @@ export class ActivityTrackerService {
     });
 
     try {
-      const blob = new Blob([body], { type: 'application/json' });
-      navigator.sendBeacon(`${environment.baseUrl}/api/activity-logs`, blob);
+      // keepalive fetch instead of sendBeacon: the endpoint needs the Authorization header.
+      const token = readAdminToken();
+      fetch(`${environment.baseUrl}/api/activity-logs`, {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body,
+      }).catch(() => { /* best-effort */ });
     } catch {
       // best-effort; ignore failures during unload
     }
